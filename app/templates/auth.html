@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ "Entrar" if mode == "login" else "Crear cuenta" }} — MoreraHunter{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block content %}
+<main class="auth-wrap">
+  <div class="auth-card">
+    <h1>{{ "Bienvenido de nuevo" if mode == "login" else "Crea tu cuenta" }}</h1>
+    {% if error %}<p class="auth-error">{{ error }}</p>{% endif %}
+    <form method="post" action="/{{ mode }}">
+      {% if mode == "signup" %}
+      <div class="row2">
+        <input name="first_name" placeholder="Nombre" autocomplete="given-name">
+        <input name="last_name" placeholder="Apellido" autocomplete="family-name">
+      </div>
+      {% endif %}
+      <input name="email" type="email" placeholder="Email" required autocomplete="email">
+      <input name="password" type="password" placeholder="Contraseña" required
+             autocomplete="{{ 'current-password' if mode == 'login' else 'new-password' }}">
+      <button class="btn btn-primary btn-block" type="submit">
+        {{ "Entrar" if mode == "login" else "Crear cuenta" }}</button>
+    </form>
+    {% if mode == "login" %}
+      <p class="auth-alt">¿No tienes cuenta? <a href="/signup">Regístrate</a></p>
+      <p class="demo-hint">Demo: <code>demo@morerahunter.local</code> / <code>demo1234</code></p>
+    {% else %}
+      <p class="auth-alt">¿Ya tienes cuenta? <a href="/login">Entra</a></p>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MoreraHunter{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/site.css">
+</head>
+<body class="app-body">
+  <aside class="sidebar">
+    <a class="brand" href="/app">Morera<span>Hunter</span></a>
+    {% set path = request.url.path %}
+    <nav>
+      <a href="/app" class="{{ 'active' if path=='/app' }}">Inicio</a>
+      <a href="/app/ads" class="{{ 'active' if path.startswith('/app/ads') }}">Ad Library</a>
+      <a href="/app/stores" class="{{ 'active' if path.startswith('/app/stores') }}">Tiendas</a>
+      <a href="/app/tracker" class="{{ 'active' if path.startswith('/app/tracker') }}">Brand Tracker</a>
+      <a href="/app/trends" class="{{ 'active' if path.startswith('/app/trends') }}">Tendencias</a>
+      <a href="/app/tiktok" class="{{ 'active' if path.startswith('/app/tiktok') }}">TikTok Shop</a>
+      <a href="/app/magic-ai" class="{{ 'active' if path.startswith('/app/magic') }}">Magic AI</a>
+      <a href="/app/contribute" class="{{ 'active' if path.startswith('/app/contribute') }}">Aportar anuncio</a>
+      <a href="/app/api" class="{{ 'active' if path.startswith('/app/api') }}">API &amp; MCP</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="plan-pill">Acceso completo</span>
+      <span class="who">{{ user.first_name or user.email }}</span>
+      <a href="/logout" class="muted">Salir</a>
+    </div>
+  </aside>
+  <main class="app-main">
+    {% block app %}{% endblock %}
+  </main>
+
+  <!-- Modal de upgrade (se activa cuando la API devuelve {upgrade:...}) -->
+  <div id="upgrade-modal" class="modal" hidden>
+    <div class="modal-card">
+      <h3 id="upgrade-headline">Has alcanzado tu límite</h3>
+      <p id="upgrade-text">Mejora tu plan para desbloquear esta función.</p>
+      <div class="modal-actions">
+        <a href="/#pricing" class="btn btn-primary">Ver planes</a>
+        <button class="btn btn-ghost" onclick="document.getElementById('upgrade-modal').hidden=true">Cerrar</button>
+      </div>
+    </div>
+  </div>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

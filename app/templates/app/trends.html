@@ -1,0 +1,64 @@
+{% extends "app/base_app.html" %}
+{% block title %}Tendencias — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>Tendencias</h1>
+  <p class="muted">Lo que se mueve ahora: quién más anuncia, tiendas nuevas y creativos que escalan.</p>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><span>Tiendas nuevas (recientes)</span><strong>{{ new_stores|length }}</strong></div>
+  <div class="kpi"><span>Anuncios lanzados (30 días)</span><strong>{{ recent_launch_count }}</strong></div>
+  <div class="kpi"><span>Creativos escalando</span><strong>{{ scaling|length }}</strong></div>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Los que más anuncian</h2>
+    <table class="rank">
+      <thead><tr><th>#</th><th>Tienda</th><th>Nicho</th><th>Anuncios activos</th></tr></thead>
+      <tbody>
+        {% for s in top_advertisers %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><span class="logo" style="--hue:{{ s.logo_hue }}">{{ s.name[0] }}</span>
+            <a href="/app/stores/{{ s.id }}">{{ s.name }}</a></td>
+          <td>{{ s.niche }}</td>
+          <td><strong>{{ s.ads_count }}</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Tiendas nuevas</h2>
+    <ul class="store-mini">
+      {% for s in new_stores %}
+      <li>
+        <span class="logo" style="--hue:{{ s.logo_hue }}">{{ s.name[0] }}</span>
+        <a href="/app/stores/{{ s.id }}">{{ s.name }}</a>
+        <span class="muted">{{ s.created_at }} · {{ s.ads_count }} anuncios</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<h2>Creativos que escalan esta semana</h2>
+<div class="ad-grid">
+  {% for ad, store in scaling %}
+  <article class="ad-card">
+    <div class="ad-media" style="--hue:{{ ad.media_hue }}"><span>{{ ad.platform|capitalize }}</span></div>
+    <div class="ad-body">
+      <div class="ad-head"><strong>{{ store.name }}</strong><span class="tag">escalando</span></div>
+      <p class="ad-text">{{ ad.ad_text }}</p>
+      <div class="ad-meta"><span>{{ ad.days_running }}d</span>
+        <span>adscore {{ ad.adscore }}</span>
+        <span>{{ "{:,.0f}".format(ad.reach) }} reach</span></div>
+      <a class="ad-store" href="/app/stores/{{ store.id }}">{{ store.name }} →</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

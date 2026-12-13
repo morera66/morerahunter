@@ -1,0 +1,57 @@
+{% extends "app/base_app.html" %}
+{% block title %}API &amp; MCP — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>API &amp; MCP</h1>
+  <p class="muted">Una clave para la API y el MCP. Créala, mándala en la cabecera
+  <code>X-API-Key</code> de cada petición y consulta tu almacén desde Claude,
+  ChatGPT, Cursor, n8n o cualquier cliente HTTP.</p>
+</header>
+
+<div class="card" style="max-width:720px">
+  <h3>Tus claves</h3>
+  {% if keys %}
+  <table class="keys-table">
+    <thead><tr><th>Etiqueta</th><th>Clave</th><th></th></tr></thead>
+    <tbody>
+      {% for k in keys %}
+      <tr>
+        <td>{{ k.label }}</td>
+        <td><code class="key-val">{{ k.key }}</code></td>
+        <td>
+          <form method="post" action="/app/api/keys/{{ k.id }}/revoke">
+            <button class="btn btn-ghost btn-sm" type="submit">Revocar</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="muted">Aún no tienes ninguna clave.</p>
+  {% endif %}
+
+  <form method="post" action="/app/api/keys" class="key-create">
+    <input name="label" placeholder="Etiqueta (p. ej. claude, n8n)" maxlength="40">
+    <button class="btn btn-primary" type="submit">Crear clave</button>
+  </form>
+</div>
+
+<div class="card" style="max-width:720px;margin-top:14px">
+  <h3>Primeros pasos (REST)</h3>
+  <pre class="code-block">curl -sS \
+  -H "X-API-Key: mh_..." \
+  "{{ origin }}/api/v1/ads?search=serum&amp;scaling=1"</pre>
+  <p class="muted">Endpoints: <code>/api/v1/me</code>, <code>/api/v1/ads</code>,
+  <code>/api/v1/stores</code>, <code>/api/v1/stores/{id}</code>,
+  <code>/api/v1/tiktok-shop/products</code>.</p>
+
+  <h3 style="margin-top:18px">MCP (Claude / Cursor)</h3>
+  <p class="muted">Arranca el servidor MCP con tu clave y el servidor REST en marcha:</p>
+  <pre class="code-block">set MH_API_KEY=mh_...
+set MH_BASE_URL={{ origin }}
+python -m app.mcp_server</pre>
+  <p class="muted">Expone las herramientas <code>search_ads</code>,
+  <code>list_stores</code> y <code>get_store</code> sobre tu almacén.</p>
+</div>
+{% endblock %}

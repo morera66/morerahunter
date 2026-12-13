@@ -1,0 +1,24 @@
+# Entorno virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Base de datos local (se genera; no se sube)
+data/
+*.db
+*.sqlite3
+
+# Secretos / entorno
+.env
+*.env
+
+# Sistema
+.DS_Store
+
+# Material de referencia (consulta local, no se sirve ni se publica)
+reference/

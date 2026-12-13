@@ -1,0 +1,22 @@
+{% extends "app/base_app.html" %}
+{% block title %}TikTok Shop — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>TikTok Shop</h1>
+  <p class="muted">Productos que venden ahora mismo y los creadores que los mueven.</p>
+</header>
+<div class="prod-grid">
+  {% for p in products %}
+  <article class="prod-card">
+    <div class="prod-media" style="--hue:{{ p.hue }}"></div>
+    <h3>{{ p.name }}</h3>
+    <p class="muted">{{ p.category }} · {{ p.creator }}</p>
+    <div class="prod-meta">
+      <span>${{ "%.2f"|format(p.price) }}</span>
+      <span>★ {{ p.rating }} ({{ "{:,.0f}".format(p.reviews) }})</span>
+    </div>
+    <div class="prod-rev">${{ "{:,.0f}".format(p.revenue) }} <small>ingresos</small></div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

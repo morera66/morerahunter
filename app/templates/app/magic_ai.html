@@ -1,0 +1,21 @@
+{% extends "app/base_app.html" %}
+{% block title %}Magic AI — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>Magic AI</h1>
+  <p class="muted">Sube un producto y encuentra qué marcas lo venden y cómo de saturado está.</p>
+</header>
+<div class="magic-drop" id="magic-drop">
+  <p>Arrastra una foto del producto o haz clic para subirla</p>
+  <input type="file" id="magic-file" accept="image/*" hidden>
+  <button class="btn btn-primary" id="magic-upload-btn" type="button">Subir imagen</button>
+</div>
+<div id="magic-result" class="panel" hidden>
+  <img id="magic-preview" alt="vista previa del producto" hidden>
+  <h2>Marcas que lo venden</h2>
+  <p class="muted">Demo: cruzamos la imagen con las tiendas reales del almacén.</p>
+  <p id="magic-status" class="muted"></p>
+  <ul id="magic-list" class="store-mini"></ul>
+</div>
+<script src="/static/js/magic_ai.js"></script>
+{% endblock %}

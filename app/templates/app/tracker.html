@@ -1,0 +1,27 @@
+{% extends "app/base_app.html" %}
+{% block title %}Brand Tracker — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>Brand Tracker</h1>
+  <p class="muted">Marcas que sigues: <strong>{{ count }}</strong>.
+    Sigue competidores y estudia su estrategia.</p>
+</header>
+
+{% if stores %}
+<div class="cards-3">
+  {% for s in stores %}
+  <a class="tile" href="/app/stores/{{ s.id }}">
+    <span class="logo" style="--hue:{{ s.logo_hue }}">{{ s.name[0] }}</span>
+    <h3>{{ s.name }}</h3>
+    <p class="muted">{{ s.niche }} · {{ s.ads_count }} anuncios</p>
+    <p class="muted">${{ "{:,.0f}".format(s.monthly_revenue) }}/mes</p>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="panel center">
+  <p>Aún no sigues ninguna marca.</p>
+  <a href="/app/stores" class="btn btn-primary">Explorar tiendas</a>
+</div>
+{% endif %}
+{% endblock %}

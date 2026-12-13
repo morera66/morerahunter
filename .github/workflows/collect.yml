@@ -1,0 +1,42 @@
+name: Recolector MoreraHunter (Meta Ad Library)
+
+# Recolecta anuncios reales de la Meta Ad Library API y los guarda en Postgres
+# (Neon). Corre en bucle ~14 min y se relanza cada 15 min -> casi sin parar.
+# Requiere dos secretos del repo: WH_META_TOKEN y DATABASE_URL.
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # cada 15 minutos
+  workflow_dispatch: {}        # permite lanzarlo a mano desde la pestaña Actions
+
+# No solapar ejecuciones: si una va lenta, la siguiente espera.
+concurrency:
+  group: recolector
+  cancel-in-progress: false
+
+jobs:
+  recolectar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 16
+    steps:
+      - name: Descargar el repo
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Recolectar en bucle (~14 min)
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          WH_META_TOKEN: ${{ secrets.WH_META_TOKEN }}
+          WH_META_COUNTRIES: "ES,DE,FR,IT"
+        # timeout corta el bucle a los 14 min; '|| true' evita que ese corte
+        # marque el job como fallido. La siguiente ejecución (15 min) sigue.
+        run: |
+          timeout 840 python -m app.ingest.run --source meta --limit 60 --loop --interval 30 || true

@@ -1,0 +1,72 @@
+{% extends "app/base_app.html" %}
+{% block title %}{{ store.name }} — MoreraHunter{% endblock %}
+{% block app %}
+<a href="/app/stores" class="back">&larr; Tiendas</a>
+<header class="store-head">
+  <span class="logo lg" style="--hue:{{ store.logo_hue }}">{{ store.name[0] }}</span>
+  <div>
+    <h1>{{ store.name }}</h1>
+    <p class="muted">{{ store.domain }} · {{ store.niche }} · {{ store.country }}</p>
+  </div>
+  <button id="track-btn" class="btn {{ 'btn-ghost' if is_tracked else 'btn-primary' }}"
+          data-store="{{ store.id }}" data-tracked="{{ '1' if is_tracked else '0' }}">
+    {{ "Siguiendo ✓" if is_tracked else "Seguir marca" }}
+  </button>
+</header>
+
+<section class="kpis">
+  <div class="kpi"><span>Ingresos/mes</span><strong>${{ "{:,.0f}".format(store.monthly_revenue) }}</strong></div>
+  <div class="kpi"><span>Visitas/mes</span><strong>{{ "{:,.0f}".format(store.monthly_visits) }}</strong></div>
+  <div class="kpi"><span>Anuncios activos</span><strong>{{ store.ads_count }}</strong></div>
+  <div class="kpi"><span>Tráfico</span><strong>{{ store.traffic_score }}/100</strong></div>
+</section>
+
+<!-- Brand Tracker: estrategia de la marca -->
+<div class="grid-2">
+  <section class="panel">
+    <h2>Personas a las que apunta</h2>
+    <div class="chips">
+      {% for p in store.personas %}<span class="chip">{{ p }}</span>{% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Ángulos y conceptos</h2>
+    <div class="chips">
+      {% for a in store.angles %}<span class="chip chip-accent">{{ a }}</span>{% endfor %}
+    </div>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Hooks que usa</h2>
+    <ul class="hooks">
+      {% for h in hooks %}<li>“{{ h }}”</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="panel">
+    <h2>Landing pages detrás de sus anuncios</h2>
+    <ul class="landings">
+      {% for l in landing_pages %}<li>{{ l }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<h2>Anuncios de la marca</h2>
+<div class="ad-grid">
+  {% for ad in ads %}
+  <article class="ad-card">
+    <div class="ad-media" style="--hue:{{ ad.media_hue }}"><span>{{ ad.platform|capitalize }}</span></div>
+    <div class="ad-body">
+      <p class="ad-text">{{ ad.ad_text }}</p>
+      <div class="ad-meta"><span>{{ ad.days_running }}d activo</span>
+        <span>adscore {{ ad.adscore }}</span>{% if ad.scaling %}<span class="tag">escalando</span>{% endif %}</div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/brand_tracker.js"></script>
+{% endblock %}

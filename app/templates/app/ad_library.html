@@ -1,0 +1,50 @@
+{% extends "app/base_app.html" %}
+{% block title %}Ad Library — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>Ad Library</h1>
+  <p class="muted">Anuncios que escalan en Meta, TikTok, Google y Pinterest.</p>
+</header>
+
+<form id="ad-filters" class="filters">
+  <div class="search-box">
+    <input id="f-search" placeholder="Busca producto, anuncio, anunciante…">
+    <select id="f-searchin" title="Buscar en">
+      <option value="all">Todo</option>
+      <option value="advertiser">Anunciante</option>
+      <option value="product">Producto</option>
+      <option value="domain">Dominio</option>
+    </select>
+  </div>
+
+  <select id="f-platform"><option value="">Todas las plataformas</option>
+    {% for p in platforms %}<option value="{{ p }}">{{ p|capitalize }}</option>{% endfor %}</select>
+
+  <select id="f-niche"><option value="">Todos los nichos</option>
+    {% for n in niches %}<option value="{{ n }}">{{ n }}</option>{% endfor %}</select>
+
+  <!-- Filtros avanzados: requieren plan de pago (gating real del original) -->
+  <select id="f-days_running" data-adv><option value="0">Días activo</option>
+    <option value="7">7+ días</option><option value="30">30+ días</option>
+    <option value="90">90+ días</option></select>
+
+  <select id="f-adspend" data-adv><option value="0">Gasto en ads</option>
+    <option value="100">$100+/día</option><option value="1000">$1.000+/día</option></select>
+
+  <select id="f-adscore" data-adv><option value="0">Adscore</option>
+    <option value="50">50+</option><option value="80">80+</option></select>
+
+  <select id="f-store_traffic" data-adv><option value="0">Tráfico tienda</option>
+    <option value="50">Medio+</option><option value="80">Alto</option></select>
+
+  <label class="chk"><input type="checkbox" id="f-scaling" data-adv> Escalando</label>
+</form>
+
+<div id="ad-grid" class="ad-grid"></div>
+<div id="ad-status" class="muted center"></div>
+<button id="load-more" class="btn btn-ghost" hidden>Cargar más</button>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/ad_library.js"></script>
+{% endblock %}

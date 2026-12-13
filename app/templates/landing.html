@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="landing">
+
+  <section class="hero">
+    <span class="eyebrow">usado por 500k+ equipos de ecom</span>
+    <h1>Construye, lanza y escala<br>tu próxima <em>tienda ganadora</em></h1>
+    <p class="lead">Descubre qué se vende y cómo. Estudia los anuncios, productos, emails,
+    funnels y tiendas detrás de cada marca. Cada test empieza desde lo que ya está escalando.</p>
+    <a href="/signup" class="btn btn-primary btn-lg">Empezar a analizar gratis</a>
+
+    <div class="stat-row">
+      <div class="stat"><strong>{{ stats.ads }}</strong><span>anuncios nuevos al día</span></div>
+      <div class="stat"><strong>{{ stats.shops }}</strong><span>tiendas Shopify</span></div>
+      <div class="stat"><strong>{{ stats.ads_total }}</strong><span>anuncios en la biblioteca</span></div>
+    </div>
+
+    <div class="hero-mock">
+      <div class="mock-bar"><span></span><span></span><span></span>
+        <div class="mock-url">app.morerahunter.local</div></div>
+      <div class="mock-body">
+        <div class="mock-side">
+          <div class="mock-brand">Morera<b>Hunter</b></div>
+          <div class="mock-nav on"></div><div class="mock-nav"></div>
+          <div class="mock-nav"></div><div class="mock-nav"></div>
+        </div>
+        <div class="mock-feed">
+          {% for i in range(6) %}<div class="mock-card"><div class="mock-img" style="--h:{{ i*53 }}"></div>
+            <div class="mock-line"></div><div class="mock-line sm"></div></div>{% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="trusted">
+    <p class="muted">Usado por equipos de ecommerce en todo el mundo</p>
+    <div class="trust-logos">
+      {% for n in ["NORTH","Lumen","Veda","Kairo","Pulse","Orbit"] %}<span>{{ n }}</span>{% endfor %}
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <h2>Cada pregunta antes de un lanzamiento, respondida</h2>
+    <div class="feature-grid">
+      <article class="card"><h3>Ad Library</h3><p>Inspiración de anuncios de los que más
+        escalan, con la tienda detrás, en Meta, TikTok, Google y Pinterest.</p></article>
+      <article class="card"><h3>Store &amp; Brand Tracker</h3><p>Abre cualquier tienda y ve
+        sus ingresos, tráfico, best sellers, anuncios y emails en un solo sitio.</p></article>
+      <article class="card"><h3>TikTok Shop</h3><p>Lo que se vende ahora mismo en TikTok,
+        los creadores que lo mueven y los vídeos que hacen la venta.</p></article>
+      <article class="card"><h3>Magic AI</h3><p>Sube un producto y encuentra todas las marcas
+        que lo venden, y lo saturado que está el nicho.</p></article>
+    </div>
+  </section>
+
+  <section id="engine" class="steps">
+    <h2>Un framework probado, en una sola herramienta</h2>
+    <ol class="step-list">
+      <li><span>01</span><h4>Encuentra qué vender</h4><p>Detecta los anuncios y productos que
+        escalan ahora en la Ad Library y en TikTok Shop.</p></li>
+      <li><span>02</span><h4>Mira cómo lo venden</h4><p>Abre cualquier tienda para ver ingresos,
+        tráfico y best sellers, y sigue la marca para ver sus ángulos y hooks.</p></li>
+      <li><span>03</span><h4>Lanza lo tuyo</h4><p>Construye sobre funnels que ya convierten y
+        lanza tus anuncios con los ángulos que acabas de estudiar.</p></li>
+    </ol>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq-list">
+      {% for q, a in faq %}
+      <details><summary>{{ q }}</summary><p>{{ a }}</p></details>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <h2>Construye tu próxima tienda ganadora</h2>
+    <a href="/signup" class="btn btn-primary btn-lg">Empezar gratis</a>
+  </section>
+</main>
+{% endblock %}

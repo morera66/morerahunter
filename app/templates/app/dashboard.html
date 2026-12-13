@@ -1,0 +1,42 @@
+{% extends "app/base_app.html" %}
+{% block title %}Inicio — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>Hola, {{ user.first_name or "crack" }}</h1>
+  <p class="muted">Lo que está escalando hoy en tu nicho.</p>
+</header>
+
+<section class="cards-3">
+  <a class="tile" href="/app/ads"><h3>Ad Library</h3><p>Explora los anuncios que escalan.</p></a>
+  <a class="tile" href="/app/stores"><h3>Tiendas</h3><p>Ingresos, tráfico y best sellers.</p></a>
+  <a class="tile" href="/app/tiktok"><h3>TikTok Shop</h3><p>Lo que vende ahora mismo.</p></a>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>Top categorías por ingresos</h2>
+    <table class="rank">
+      <thead><tr><th>#</th><th>Categoría</th><th>Ingresos (mes)</th></tr></thead>
+      <tbody>
+        {% for c in categories[:10] %}
+        <tr><td>{{ c.rank }}</td><td>{{ c.name }}</td>
+          <td>${{ "{:,.0f}".format(c.revenue) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>Tiendas destacadas</h2>
+    <ul class="store-mini">
+      {% for s in top_stores %}
+      <li>
+        <span class="logo" style="--hue:{{ s.logo_hue }}">{{ s.name[0] }}</span>
+        <a href="/app/stores/{{ s.id }}">{{ s.name }}</a>
+        <span class="muted">${{ "{:,.0f}".format(s.monthly_revenue) }}/mes</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

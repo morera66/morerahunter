@@ -1,0 +1,77 @@
+{% extends "app/base_app.html" %}
+{% block title %}Aportar anuncio — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>Aportar anuncio</h1>
+  <p class="muted">La "mina" de datos, con personas reales. Si ves un anuncio
+  interesante mientras navegas, apórtalo aquí: entra en el almacén común y aparece
+  en la búsqueda, igual que la extensión del original pero con tu consentimiento.</p>
+</header>
+
+<div class="card" style="max-width:640px">
+  <form id="contrib-form" class="contrib-form">
+    <label>Plataforma
+      <select name="platform">
+        {% for p in platforms %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Anunciante / página
+      <input name="advertiser" placeholder="p. ej. LuxeStudio" required>
+    </label>
+    <label>Producto
+      <input name="product_name" placeholder="p. ej. Orthopedic Pillow">
+    </label>
+    <label>Texto del anuncio
+      <textarea name="ad_text" rows="3" placeholder="El copy que viste..."></textarea>
+    </label>
+    <label>Dominio o enlace
+      <input name="landing_url" placeholder="https://tienda.com/products/...">
+    </label>
+    <label>Nicho
+      <select name="niche">
+        {% for n in niches %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="btn btn-primary">Aportar al almacén</button>
+    <p id="contrib-result" class="muted" aria-live="polite"></p>
+  </form>
+</div>
+
+<p class="muted" style="margin-top:14px">
+  Anuncios aportados hasta ahora: <strong>{{ contributed }}</strong>.
+  También por API: <code>POST /api/v1/contribute</code> (para una extensión de navegador).
+</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const form = document.getElementById('contrib-form');
+const out = document.getElementById('contrib-result');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = new FormData(form);
+  const ad = {
+    platform: f.get('platform'),
+    advertiser: f.get('advertiser'),
+    product_name: f.get('product_name'),
+    ad_text: f.get('ad_text'),
+    landing_url: f.get('landing_url'),
+    niche: f.get('niche'),
+  };
+  out.textContent = 'Enviando…';
+  try {
+    const r = await fetch('/api/v1/contribute', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ads: [ad]}),
+    });
+    const data = await r.json();
+    if (!r.ok) { out.textContent = 'Error: ' + (data.detail || r.status); return; }
+    out.textContent = `¡Gracias! Nuevos: ${data.nuevos}, actualizados: ${data.actualizados}, tiendas nuevas: ${data.tiendas_nuevas}.`;
+    form.reset();
+  } catch (err) {
+    out.textContent = 'Error de red: ' + err;
+  }
+});
+</script>
+{% endblock %}

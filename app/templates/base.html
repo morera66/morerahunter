@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}MoreraHunter — Clon de estudio{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/site.css">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="site-header">
+    <a class="brand" href="/">Morera<span>Hunter</span></a>
+    <nav class="site-nav">
+      <a href="/#features">Qué incluye</a>
+      <a href="/#engine">Cómo funciona</a>
+      <a href="/#faq">FAQ</a>
+    </nav>
+    <div class="header-cta">
+      <a href="/login" class="btn btn-ghost">Entrar</a>
+      <a href="/signup" class="btn btn-primary">Empezar gratis</a>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer class="site-footer">
+    <div>
+      <a class="brand" href="/">Morera<span>Hunter</span></a>
+      <p class="muted">Clon de estudio con fines educativos. Datos ficticios.
+      Clon de estudio de WinningHunter; no afiliado a WinningHunter.</p>
+    </div>
+    <div class="foot-cols">
+      <div><h4>Producto</h4><a href="/#features">Qué incluye</a><a href="/#engine">Cómo funciona</a><a href="/#faq">FAQ</a></div>
+      <div><h4>Cuenta</h4><a href="/login">Entrar</a><a href="/signup">Crear cuenta</a></div>
+    </div>
+  </footer>
+  <div class="disclaimer-bar">Proyecto universitario · clon de estudio · todos los datos son ficticios</div>
+</body>
+</html>

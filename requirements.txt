@@ -1,0 +1,9 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+jinja2==3.1.4
+python-multipart==0.0.20
+itsdangerous==2.2.0
+sqlmodel>=0.0.50
+starlette>=0.40,<0.42  # compat con FastAPI 0.115 (mcp intenta subirlo; no dejar)
+mcp>=1.2.0             # servidor MCP (app/mcp_server.py); opcional para la API REST
+psycopg[binary]>=3.1   # driver Postgres (Neon) cuando hay DATABASE_URL

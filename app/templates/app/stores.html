@@ -1,0 +1,25 @@
+{% extends "app/base_app.html" %}
+{% block title %}Tiendas — MoreraHunter{% endblock %}
+{% block app %}
+<header class="page-head">
+  <h1>Tiendas</h1>
+  <p class="muted">Ingresos estimados, tráfico y número de anuncios por tienda.</p>
+</header>
+<table class="rank wide">
+  <thead><tr><th>Tienda</th><th>Nicho</th><th>País</th>
+    <th>Ingresos/mes</th><th>Visitas/mes</th><th>Anuncios</th></tr></thead>
+  <tbody>
+    {% for s in stores %}
+    <tr>
+      <td><span class="logo" style="--hue:{{ s.logo_hue }}">{{ s.name[0] }}</span>
+        <a href="/app/stores/{{ s.id }}">{{ s.name }}</a>
+        <small class="muted">{{ s.domain }}</small></td>
+      <td>{{ s.niche }}</td><td>{{ s.country }}</td>
+      <td>${{ "{:,.0f}".format(s.monthly_revenue) }}</td>
+      <td>{{ "{:,.0f}".format(s.monthly_visits) }}</td>
+      <td>{{ s.ads_count }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
