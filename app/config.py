@@ -65,16 +65,18 @@ INGEST_BATCH = int(os.environ.get("WH_INGEST_BATCH", "12"))        # ads por pas
 # se acumula cobertura amplia por nichos (volumen legítimo, puerta de delante).
 # Override: WH_META_QUERY (una sola consulta) o WH_META_COUNTRIES (lista CSV).
 META_SWEEP = [
-    ("skincare", "Skincare"),
-    ("face serum", "Beauty & Personal Care"),
+    ("vestidos mujer", "Womenswear"),
+    ("women dress", "Womenswear"),
+    ("faldas", "Womenswear"),
+    ("abrigos mujer", "Womenswear"),
+    ("conjunto mujer", "Womenswear"),
+    ("shapewear", "Womenswear"),
+    ("lencería", "Womenswear"),
+    ("bikini mujer", "Womenswear"),
+    ("botas mujer", "Womenswear"),
+    ("bolsos mujer", "Womenswear"),
+    ("joyería mujer", "Womenswear"),
     ("leggings", "Womenswear"),
-    ("dumbbells", "Sports & Outdoor"),
-    ("sofa", "Home & Garden"),
-    ("dog supplies", "Pet Supplies"),
-    ("supplements", "Health"),
-    ("earbuds", "Phones & Electronics"),
-    ("kids toys", "Toys & Hobbies"),
-    ("baby carrier", "Baby & Maternity"),
 ]
 META_COUNTRIES = [c.strip() for c in
                   os.environ.get("WH_META_COUNTRIES", "US").split(",") if c.strip()]
