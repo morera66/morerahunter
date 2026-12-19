@@ -87,6 +87,22 @@ class TrackedBrand(SQLModel, table=True):
     created_at: datetime = Field(default_factory=_utcnow)
 
 
+class SweepState(SQLModel, table=True):
+    """Cursor de paginación por combo (término|nicho|país) de la fuente 'meta'.
+
+    Sin esto, cada pasada releía la PÁGINA 1 de cada término y nunca entraba a
+    las siguientes: había un techo artificial de ~1ª página por combo. Guardando
+    aquí el cursor `after` de Meta, cada pasada continúa donde se quedó la
+    anterior —y entre ejecuciones distintas, porque vive en la BD (Neon)—,
+    recorriendo TODO el resultado del término. Al agotarlo (`exhausted`), vuelve
+    a empezar para capturar los anuncios nuevos que hayan aparecido."""
+    key: str = Field(primary_key=True)          # "término|nicho|país"
+    after: str = ""                              # cursor paging.cursors.after
+    exhausted: bool = False                      # True si ya no hay más páginas
+    pages: int = 0                               # páginas recorridas (diagnóstico)
+    updated_at: datetime = Field(default_factory=_utcnow)
+
+
 class ApiKey(SQLModel, table=True):
     """Clave de API/MCP de un usuario (como el 'mh_...' del original)."""
     id: Optional[int] = Field(default=None, primary_key=True)

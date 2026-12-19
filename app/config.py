@@ -65,17 +65,24 @@ INGEST_BATCH = int(os.environ.get("WH_INGEST_BATCH", "12"))        # ads por pas
 # se acumula cobertura amplia por nichos (volumen legítimo, puerta de delante).
 # Override: WH_META_QUERY (una sola consulta) o WH_META_COUNTRIES (lista CSV).
 META_SWEEP = [
-    ("vestidos mujer", "Womenswear"),
-    ("women dress", "Womenswear"),
-    ("faldas", "Womenswear"),
-    ("abrigos mujer", "Womenswear"),
-    ("conjunto mujer", "Womenswear"),
+    # Términos AMPLIOS de moda femenina. Palabras sueltas y comunes (ES/EN)
+    # devuelven muchos más resultados que frases de 2 palabras; con la
+    # paginación persistente se recorre TODO el resultado de cada término.
+    ("dress", "Womenswear"),
+    ("vestido", "Womenswear"),
+    ("fashion", "Womenswear"),
+    ("moda mujer", "Womenswear"),
+    ("ropa mujer", "Womenswear"),
+    ("skirt", "Womenswear"),
+    ("falda", "Womenswear"),
     ("shapewear", "Womenswear"),
-    ("lencería", "Womenswear"),
-    ("bikini mujer", "Womenswear"),
-    ("botas mujer", "Womenswear"),
-    ("bolsos mujer", "Womenswear"),
-    ("joyería mujer", "Womenswear"),
+    ("lingerie", "Womenswear"),
+    ("bikini", "Womenswear"),
+    ("handbag", "Womenswear"),
+    ("jewelry", "Womenswear"),
+    ("coat", "Womenswear"),
+    ("abrigo", "Womenswear"),
+    ("boots", "Womenswear"),
     ("leggings", "Womenswear"),
 ]
 META_COUNTRIES = [c.strip() for c in

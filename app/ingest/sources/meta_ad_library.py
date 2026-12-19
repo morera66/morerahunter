@@ -16,11 +16,16 @@ from __future__ import annotations
 import itertools
 import json
 import os
+import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date
+from datetime import date, datetime, timezone
+
+from sqlmodel import Session
 
 from ...config import META_COUNTRIES, META_SWEEP
+from ...db import engine
+from ...models import SweepState
 from ..base import RawAd
 
 _API = "https://graph.facebook.com/v21.0/ads_archive"
@@ -86,6 +91,26 @@ class MetaAdLibrarySource:
         with urllib.request.urlopen(req, timeout=30) as resp:  # nosec: API de Meta
             return json.loads(resp.read().decode("utf-8"))
 
+    # --- Estado de paginación por combo (persistido en la BD) -----------------
+    def _load_cursor(self, key: str) -> tuple[str, bool]:
+        """Devuelve (after, exhausted) guardados para este combo."""
+        with Session(engine) as s:
+            st = s.get(SweepState, key)
+            if st is None:
+                return "", False
+            return st.after, st.exhausted
+
+    def _save_cursor(self, key: str, after: str, exhausted: bool,
+                     pages_done: int) -> None:
+        with Session(engine) as s:
+            st = s.get(SweepState, key) or SweepState(key=key)
+            st.after = after
+            st.exhausted = exhausted
+            st.pages = (st.pages or 0) + pages_done
+            st.updated_at = datetime.now(timezone.utc)
+            s.add(st)
+            s.commit()
+
     def _parse(self, item: dict, niche: str) -> RawAd:
         page_name = item.get("page_name", "") or "Anunciante"
         bodies = item.get("ad_creative_bodies") or [""]
@@ -121,25 +146,59 @@ class MetaAdLibrarySource:
                 "la fuente 'meta'. (Para una demo sin token usa la fuente "
                 "'synthetic'.)"
             )
-        query, niche, country = next(self._cycle)   # siguiente nicho del barrido
+        query, niche, country = next(self._cycle)   # siguiente combo del barrido
+        key = f"{query}|{niche}|{country}"
+
+        # Retomamos donde se quedó este combo la última vez (aunque fuera en otra
+        # ejecución: el cursor vive en la BD). Si ya se agotó, reempezamos de cero
+        # para capturar los anuncios NUEVOS que hayan aparecido desde entonces.
+        after, exhausted = self._load_cursor(key)
+        if exhausted:
+            after = ""
+
         params = {
             "access_token": self.token,
             "search_terms": query,
             "ad_reached_countries": f"['{country}']",
             "ad_type": "ALL",
             "fields": _FIELDS,
-            "limit": min(int(limit), 100),  # máx. por página de la API
+            "limit": min(int(limit), 100),  # máx. por página de la API (100)
         }
+        if after:
+            params["after"] = after
         url = f"{_API}?{urllib.parse.urlencode(params)}"
 
-        # Paginación oficial: seguimos el cursor `paging.next` hasta `limit`
-        # anuncios o agotar resultados. Respeta los límites de la API; no la evade.
+        # Paginación oficial: seguimos `paging.next` hasta juntar `limit` o agotar
+        # el término. Guardamos el cursor final para continuar en la próxima pasada
+        # DONDE NOS QUEDAMOS (no en la página 1). Respeta los límites de la API.
         out: list[RawAd] = []
-        while url and len(out) < limit:
-            payload = self._get(url)
-            for item in payload.get("data", []):
-                out.append(self._parse(item, niche))
-                if len(out) >= limit:
+        next_after = after
+        pages = 0
+        now_exhausted = False
+        try:
+            while url and len(out) < limit:
+                payload = self._get(url)
+                pages += 1
+                for item in payload.get("data", []):
+                    out.append(self._parse(item, niche))
+                    if len(out) >= limit:
+                        break
+                paging = payload.get("paging") or {}
+                next_after = (paging.get("cursors") or {}).get("after", next_after)
+                nxt = paging.get("next")
+                if not nxt:                 # no hay más páginas: término agotado
+                    now_exhausted = True
                     break
-            url = (payload.get("paging") or {}).get("next")
+                url = nxt
+        except urllib.error.HTTPError:
+            # Un cursor viejo puede caducar: si lo teníamos, lo reseteamos para
+            # reempezar limpio la próxima vez en lugar de atascarnos en él.
+            if after:
+                self._save_cursor(key, after="", exhausted=False, pages_done=pages)
+                return out
+            raise                           # token/limite real: que suba el error
+
+        # Si se agotó, guardamos after="" (reempezar); si no, el cursor para seguir.
+        self._save_cursor(key, after=("" if now_exhausted else next_after),
+                          exhausted=now_exhausted, pages_done=pages)
         return out

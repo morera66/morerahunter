@@ -41,4 +41,4 @@ jobs:
         # timeout corta el bucle a las ~5,5 h; '|| true' evita que ese corte
         # marque el job como fallido. La siguiente ejecución encadena detrás.
         run: |
-          timeout 20000 python -u -m app.ingest.run --source meta --limit 60 --loop --interval 30 || true
+          timeout 20000 python -u -m app.ingest.run --source meta --limit 200 --loop --interval 20 || true
